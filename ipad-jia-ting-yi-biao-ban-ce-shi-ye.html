@@ -1,0 +1,2604 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="家庭儀表板" />
+<meta name="theme-color" content="#17323a" />
+<link rel="icon" href="data:," />
+<title>iPad 家庭儀表板測試頁</title>
+<style>
+  * { -webkit-box-sizing: border-box; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: -apple-system, "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #e8eef0;
+    color: #17323a;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  .app {
+    height: 100%;
+    padding: 18px 22px 14px 22px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .title-block h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+  .title-block p { margin: 3px 0 0 0; font-size: 13px; color: #5d767e; }
+  .summary-pill {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin-left: 16px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: #17323a;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .summary-pill.all-pass { background: #1e7d4f; }
+
+  /* ---------- main row ---------- */
+  .main-row {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: stretch;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 10px rgba(23,50,58,0.08);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .col-left {
+    -webkit-flex: 1.12;
+    flex: 1.12;
+    margin-right: 14px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .col-right {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* clock card */
+  .clock-card {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .clock-card > * {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+  .greeting { font-size: 19px; color: #b7791f; font-weight: 600; margin-bottom: 2px; }
+  .clock-wrap { white-space: nowrap; }
+  .clock {
+    display: inline-block;
+    font-size: 96px;
+    line-height: 1.05;
+    font-weight: 200;
+    letter-spacing: 2px;
+  }
+  .seconds {
+    display: inline-block;
+    font-size: 34px;
+    font-weight: 300;
+    color: #8aa3ab;
+    margin-left: 8px;
+  }
+  .date-line { font-size: 23px; font-weight: 500; margin-top: 4px; }
+  .home-steps { margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: #5d767e; }
+  .home-steps b { color: #17323a; }
+
+  /* test card: top-aligned, children never shrink (old Safari would
+     squeeze them and overlap the heading with the first row) */
+  .test-card {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: flex-start;
+    justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .test-head {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e3ebee;
+  }
+  .test-head h2 { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700; }
+  .test-head span { font-size: 14px; color: #5d767e; white-space: nowrap; margin-left: 12px; }
+  .test-list {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .test-list li {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    padding: 8px 2px;
+    border-bottom: 1px solid #e3ebee;
+  }
+  .test-list li:last-child { border-bottom: none; }
+  .dot {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #c3d2d8;
+    margin-right: 13px;
+  }
+  li.pass .dot { background: #27a35f; }
+  li.wait .dot { background: #e0a32e; }
+  li.fail .dot { background: #d64545; }
+  .test-main { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .test-name { font-size: 16.5px; line-height: 1.3; font-weight: 600; }
+  .test-detail { font-size: 13px; line-height: 1.35; color: #5d767e; margin-top: 1px; }
+  .badge {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin-left: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #e3ebee;
+    color: #5d767e;
+    white-space: nowrap;
+  }
+  li.pass .badge { background: #dff2e6; color: #1e7d4f; }
+  li.wait .badge { background: #fdf0d3; color: #9a6b12; }
+  li.fail .badge { background: #fbe3e3; color: #b03030; }
+  .touch-hint {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin: 10px 0 0 0;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: #8aa3ab;
+  }
+
+  /* ---------- weather card ---------- */
+  .weather-card {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin-top: 14px;
+    padding: 16px 22px;
+  }
+  .panel-head {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+  .panel-head h2 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; }
+  .panel-meta { font-size: 12.5px; color: #8aa3ab; white-space: nowrap; margin-left: 12px; }
+  .weather-body {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .weather-temp {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    font-size: 54px;
+    line-height: 1;
+    font-weight: 200;
+    margin-right: 20px;
+    white-space: nowrap;
+  }
+  .weather-temp small { font-size: 26px; font-weight: 300; color: #8aa3ab; }
+  .weather-main { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .weather-cond { font-size: 21px; font-weight: 700; }
+  .weather-detail { font-size: 14.5px; line-height: 1.55; color: #5d767e; margin-top: 3px; }
+  .umbrella {
+    display: none;
+    margin-top: 10px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: #fdf0d3;
+    color: #7a5410;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .umbrella.show { display: block; }
+  .weather-note { font-size: 12px; color: #8aa3ab; margin-top: 8px; }
+
+  /* ---------- speed card ---------- */
+  .speed-card {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin-top: 14px;
+    padding: 16px 22px;
+  }
+  .speed-btn {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin-left: 12px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 999px;
+    background: #177e7a;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+  .speed-btn:disabled { background: #9db8be; }
+  .speed-metrics {
+    display: -webkit-flex;
+    display: flex;
+    margin-top: 10px;
+  }
+  .speed-metric { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .speed-metric + .speed-metric { margin-left: 18px; }
+  .speed-label { font-size: 13px; color: #5d767e; }
+  .speed-value { font-size: 34px; line-height: 1.15; font-weight: 300; white-space: nowrap; }
+  .speed-value small { font-size: 15px; color: #8aa3ab; font-weight: 400; }
+  .speed-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #e3ebee;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .speed-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #177e7a;
+  }
+  .speed-status { font-size: 13.5px; line-height: 1.45; color: #5d767e; margin-top: 8px; min-height: 20px; }
+  .speed-status.error { color: #b03030; }
+  .speed-note { font-size: 12px; line-height: 1.45; color: #8aa3ab; margin-top: 2px; }
+
+  /* ---------- action row ---------- */
+  .actions {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    display: -webkit-flex;
+    display: flex;
+    margin-top: 14px;
+  }
+  .action {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    padding: 16px 20px;
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #17323a;
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(23,50,58,0.08);
+    min-height: 44px;
+  }
+  .action + .action { margin-left: 14px; }
+  .action:active { background: #eef4f6; }
+  .action .icon {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    width: 46px; height: 46px;
+    border-radius: 13px;
+    background: #17323a;
+    color: #ffffff;
+    text-align: center;
+    margin-right: 15px;
+  }
+  .action .icon svg { margin-top: 11px; }
+  .action.amber .icon { background: #b7791f; }
+  .action.teal .icon { background: #177e7a; }
+  .action.on { background: #17323a; color: #ffffff; }
+  .action.on .action-sub { color: #b9cfd6; }
+  .action-title { display: block; font-size: 18px; font-weight: 700; }
+  .action-sub { display: block; font-size: 13px; color: #5d767e; margin-top: 2px; }
+
+  .footer {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #5d767e;
+    text-align: center;
+  }
+  .footer b { color: #17323a; }
+
+  /* ---------- night mode ---------- */
+  body.night { background: #0a1418; color: #cfe0e5; }
+  body.night .title-block p { color: #6e8a93; }
+  body.night .summary-pill { background: #1d333c; color: #cfe0e5; }
+  body.night .summary-pill.all-pass { background: #14532d; color: #bbf7d0; }
+  body.night .card { background: #101f26; box-shadow: none; }
+  body.night .greeting { color: #c99a3f; }
+  body.night .seconds { color: #54707a; }
+  body.night .home-steps { color: #6e8a93; }
+  body.night .home-steps b { color: #cfe0e5; }
+  body.night .test-head { border-bottom-color: #1d333c; }
+  body.night .test-head span { color: #6e8a93; }
+  body.night .test-list li { border-bottom-color: #1d333c; }
+  body.night .test-detail { color: #6e8a93; }
+  body.night .badge { background: #1d333c; color: #8fb0ba; }
+  body.night li.pass .badge { background: #14532d; color: #bbf7d0; }
+  body.night li.wait .badge { background: #4a3808; color: #f5d78a; }
+  body.night li.fail .badge { background: #4a1a1a; color: #f3b3b3; }
+  body.night .touch-hint { color: #54707a; }
+  body.night .panel-meta { color: #54707a; }
+  body.night .weather-temp small { color: #54707a; }
+  body.night .weather-detail { color: #6e8a93; }
+  body.night .umbrella { background: #4a3808; color: #f5d78a; }
+  body.night .weather-note { color: #54707a; }
+  body.night .speed-btn { background: #145a57; }
+  body.night .speed-btn:disabled { background: #2a454e; color: #8fb0ba; }
+  body.night .speed-label { color: #6e8a93; }
+  body.night .speed-value small { color: #54707a; }
+  body.night .speed-bar-track { background: #1d333c; }
+  body.night .speed-bar { background: #2a9d97; }
+  body.night .speed-status { color: #6e8a93; }
+  body.night .speed-status.error { color: #f3b3b3; }
+  body.night .speed-note { color: #54707a; }
+  body.night .action { background: #101f26; color: #cfe0e5; box-shadow: none; }
+  body.night .action:active { background: #162b34; }
+  body.night .action-sub { color: #6e8a93; }
+  body.night .action.on { background: #c99a3f; color: #1a1405; }
+  body.night .action.on .action-sub { color: #57450f; }
+  body.night .footer { color: #6e8a93; }
+  body.night .footer b { color: #cfe0e5; }
+
+  /* ---------- short landscape (Safari chrome visible: 1024 x 704) ---------- */
+  @media (max-height: 760px) and (min-width: 761px) {
+    .app { padding: 12px 18px 10px 18px; }
+    .topbar { margin-bottom: 10px; }
+    .title-block h1 { font-size: 21px; }
+    .title-block p { font-size: 12.5px; }
+    .summary-pill { padding: 7px 15px; font-size: 14px; }
+    .card { padding: 16px 22px; }
+    .greeting { font-size: 16px; }
+    .clock { font-size: 78px; }
+    .seconds { font-size: 24px; }
+    .date-line { font-size: 19px; }
+    .home-steps { margin-top: 8px; font-size: 12.5px; }
+    .weather-card, .speed-card { margin-top: 10px; padding: 12px 18px; }
+    .panel-head h2 { font-size: 16.5px; }
+    .weather-body { margin-top: 5px; }
+    .weather-temp { font-size: 44px; margin-right: 16px; }
+    .weather-cond { font-size: 19px; }
+    .weather-detail { font-size: 13.5px; }
+    .umbrella { margin-top: 8px; padding: 7px 12px; font-size: 14.5px; }
+    .weather-note { margin-top: 6px; }
+    .speed-btn { padding: 7px 15px; font-size: 14px; min-height: 36px; }
+    .speed-metrics { margin-top: 6px; }
+    .speed-value { font-size: 28px; }
+    .speed-bar-track { margin-top: 7px; }
+    .speed-status { margin-top: 6px; font-size: 12.5px; min-height: 18px; }
+    .test-head { padding-bottom: 7px; }
+    .test-head h2 { font-size: 18px; }
+    .test-list li { padding: 6px 2px; }
+    .test-name { font-size: 15.5px; }
+    .test-detail { font-size: 12.5px; }
+    .touch-hint { margin-top: 8px; font-size: 12.5px; }
+    .actions { margin-top: 10px; }
+    .action { padding: 12px 16px; }
+    .action .icon { width: 40px; height: 40px; margin-right: 12px; }
+    .action .icon svg { margin-top: 8px; }
+    .action-title { font-size: 16.5px; }
+    .footer { margin-top: 8px; font-size: 12.5px; }
+  }
+
+  /* ---------- narrow / portrait fallback ---------- */
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100%; padding: 16px 14px 20px 14px; }
+    .main-row { -webkit-flex-direction: column; flex-direction: column; }
+    .col-left { margin-right: 0; margin-bottom: 14px; }
+    .col-right { margin-bottom: 0; }
+    .clock-card { -webkit-flex: none; flex: none; }
+    .test-card { -webkit-flex: none; flex: none; overflow-y: visible; }
+    .weather-temp { font-size: 46px; }
+    .clock { font-size: 76px; }
+    .seconds { font-size: 24px; }
+    .date-line { font-size: 19px; }
+    .actions { -webkit-flex-direction: column; flex-direction: column; }
+    .action + .action { margin-left: 0; margin-top: 12px; }
+    .title-block h1 { font-size: 20px; }
+    .summary-pill { font-size: 13px; padding: 8px 13px; }
+    .footer { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  }
+
+  /* ---------- hierarchy: clock+weather main, speed second, self-test smallest ---------- */
+  .col-left { -webkit-flex: 1.35; flex: 1.35; }
+  .greeting { font-size: 21px; }
+  .clock { font-size: 108px; }
+  .seconds { font-size: 38px; }
+  .date-line { font-size: 26px; }
+  .home-steps { margin-top: 16px; }
+
+  .weather-card { padding: 20px 24px; }
+  .weather-card .panel-head h2 { font-size: 20px; }
+  .weather-body { margin-top: 10px; }
+  .weather-temp { font-size: 72px; margin-right: 24px; }
+  .weather-temp small { font-size: 32px; }
+  .weather-cond { font-size: 26px; }
+  .weather-detail { font-size: 16.5px; line-height: 1.6; }
+  .umbrella { padding: 11px 16px; font-size: 17px; }
+
+  .speed-card {
+    -webkit-flex: 1;
+    flex: 1;
+    margin-top: 0;
+    padding: 20px 24px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .speed-card > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .speed-card .panel-head h2 { font-size: 22px; }
+  .speed-btn { padding: 11px 20px; font-size: 16px; }
+  .speed-metrics {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    margin-top: 14px;
+  }
+  .speed-metric {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    padding: 12px 2px;
+    border-bottom: 1px solid #e3ebee;
+  }
+  .speed-metric + .speed-metric { margin-left: 0; }
+  .speed-label { font-size: 16px; white-space: nowrap; margin-right: 12px; }
+  .speed-value { font-size: 44px; }
+  .speed-value small { font-size: 17px; }
+  .speed-bar-track { height: 10px; margin-top: 20px; }
+  .speed-status { font-size: 15px; margin-top: 12px; }
+  .speed-note { font-size: 12.5px; margin-top: 6px; }
+  body.night .speed-metric { border-bottom-color: #1d333c; }
+
+  .test-card {
+    -webkit-flex: none;
+    flex: none;
+    margin-top: 14px;
+    padding: 12px 18px;
+    overflow: visible;
+  }
+  .test-head { margin-bottom: 2px; padding-bottom: 0; border-bottom: none; }
+  .test-head h2 { font-size: 15px; }
+  .test-head span { font-size: 12px; }
+  .test-list {
+    display: -webkit-flex;
+    display: flex;
+  }
+  .test-list li {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-align-items: flex-start;
+    align-items: flex-start;
+    padding: 4px 12px 2px 0;
+    border-bottom: none;
+  }
+  .test-list .dot { display: none; }
+  .test-name { font-size: 14px; white-space: nowrap; }
+  .test-detail { display: none; }
+  .badge { margin: 5px 0 0 0; padding: 2px 9px; font-size: 11.5px; }
+  .touch-hint { display: none; }
+
+  @media (max-height: 760px) and (min-width: 761px) {
+    .greeting { font-size: 17px; }
+    .clock { font-size: 88px; }
+    .seconds { font-size: 28px; }
+    .date-line { font-size: 20px; }
+    .home-steps { margin-top: 10px; }
+    .weather-card { margin-top: 10px; padding: 14px 20px; }
+    .weather-temp { font-size: 58px; margin-right: 18px; }
+    .weather-temp small { font-size: 26px; }
+    .weather-cond { font-size: 22px; }
+    .weather-detail { font-size: 15px; }
+    .umbrella { padding: 8px 12px; font-size: 15px; }
+    .speed-card { margin-top: 0; padding: 16px 20px; }
+    .speed-card .panel-head h2 { font-size: 20px; }
+    .speed-metrics { margin-top: 8px; }
+    .speed-metric { padding: 8px 2px; }
+    .speed-label { font-size: 15px; }
+    .speed-value { font-size: 36px; }
+    .speed-bar-track { margin-top: 14px; }
+    .speed-status { font-size: 13.5px; margin-top: 9px; }
+    .test-card { margin-top: 10px; padding: 9px 16px; }
+    .test-name { font-size: 13px; }
+    .badge { font-size: 11px; }
+  }
+
+  @media (max-width: 760px) {
+    .weather-temp { font-size: 56px; }
+    .speed-card { margin-top: 0; }
+    .speed-value { font-size: 38px; }
+    .test-list { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+    .test-list li {
+      -webkit-flex: none;
+      flex: none;
+      width: 50%;
+      margin-bottom: 8px;
+    }
+    .test-detail { display: block; font-size: 12px; }
+    .touch-hint { display: block; }
+  }
+
+  /* ---------- v5 hierarchy: clock biggest > weather+week > holiday > speed small > self-test smallest ---------- */
+  .app { padding: 14px 20px 12px 20px; }
+  .topbar { margin-bottom: 8px; }
+  .title-block h1 { font-size: 20px; }
+  .title-block p { font-size: 12px; margin-top: 1px; }
+  .summary-pill { padding: 7px 15px; font-size: 13.5px; }
+  .card { padding: 18px 22px; }
+
+  .col-left { -webkit-flex: 1.5; flex: 1.5; }
+  .clock-card { padding: 16px 26px; }
+  .greeting { font-size: 22px; margin-bottom: 0; }
+  .clock { font-size: 164px; line-height: 1.02; }
+  .seconds { font-size: 44px; margin-left: 10px; }
+  .date-line { font-size: 29px; margin-top: 2px; }
+
+  /* holiday card (right column, above the small speed card) */
+  .holiday-card {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 14px;
+    padding: 16px 22px;
+  }
+  .holiday-card > * { -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .holiday-label {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #b7791f;
+  }
+  .holiday-card.in-holiday .holiday-label {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: #1e7d4f;
+    color: #ffffff;
+    letter-spacing: 3px;
+  }
+  .holiday-name { font-size: 34px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+  .holiday-range { font-size: 17px; color: #5d767e; margin-top: 4px; }
+  .holiday-count { margin-top: 7px; white-space: nowrap; }
+  .holiday-count-prefix { font-size: 19px; color: #5d767e; margin-right: 6px; }
+  .holiday-count-num {
+    font-size: 56px;
+    line-height: 1;
+    font-weight: 200;
+    color: #b7791f;
+  }
+  .holiday-count-label { font-size: 19px; font-weight: 600; margin-left: 8px; }
+  body.night .holiday-label { color: #c99a3f; }
+  body.night .holiday-card.in-holiday .holiday-label { background: #14532d; color: #bbf7d0; }
+  body.night .holiday-range { color: #6e8a93; }
+  body.night .holiday-count-prefix { color: #6e8a93; }
+  body.night .holiday-count-num { color: #f0c46a; }
+
+  /* speed card: compact secondary block */
+  .speed-card {
+    -webkit-flex: none;
+    flex: none;
+    padding: 14px 18px;
+    -webkit-justify-content: flex-start;
+    justify-content: flex-start;
+  }
+  .speed-card .panel-head h2 { font-size: 16px; }
+  .speed-btn { padding: 8px 15px; font-size: 14px; min-height: 38px; }
+  .speed-metrics {
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    margin-top: 8px;
+  }
+  .speed-metric {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+  }
+  .speed-metric + .speed-metric { margin-left: 12px; }
+  .speed-label { font-size: 12.5px; margin-right: 0; }
+  .speed-value { font-size: 25px; line-height: 1.2; }
+  .speed-value small { font-size: 12.5px; }
+  .speed-bar-track { height: 6px; margin-top: 10px; }
+  .speed-status { font-size: 12.5px; line-height: 1.45; margin-top: 7px; min-height: 19px; }
+  .speed-note { font-size: 11.5px; margin-top: 3px; }
+
+  /* weather: full-width strip, current left, 7-day forecast right */
+  .weather-card { margin-top: 14px; padding: 13px 22px; }
+  .weather-card .panel-head h2 { font-size: 19px; }
+  .weather-body { margin-top: 6px; }
+  .weather-temp { font-size: 64px; margin-right: 20px; }
+  .weather-temp small { font-size: 28px; }
+  .weather-main { -webkit-flex: none; flex: none; width: 238px; }
+  .weather-cond { font-size: 24px; white-space: nowrap; }
+  .weather-detail { font-size: 15px; line-height: 1.55; }
+  .umbrella {
+    margin: 0 0 0 10px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+  .umbrella.show { display: inline-block; }
+  .forecast-row {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    display: -webkit-flex;
+    display: flex;
+    margin-left: 20px;
+  }
+  .forecast-empty { font-size: 14px; color: #8aa3ab; padding: 18px 4px; }
+  .fc-cell {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    padding: 6px 2px 5px 2px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: #eef4f6;
+  }
+  .fc-cell + .fc-cell { margin-left: 8px; }
+  .fc-cell.fc-today { background: #dff0ee; border-color: #177e7a; }
+  .fc-day { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .fc-date { font-size: 11.5px; font-weight: 400; color: #8aa3ab; }
+  .fc-cond { font-size: 15px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
+  .fc-temp { font-size: 14px; margin-top: 1px; white-space: nowrap; }
+  .fc-lo { color: #8aa3ab; }
+  .fc-rain { font-size: 12px; color: #5d767e; margin-top: 1px; white-space: nowrap; }
+  .fc-rain-high { color: #1d6fb8; font-weight: 700; }
+  body.night .fc-cell { background: #162b34; }
+  body.night .fc-cell.fc-today { background: #173f3d; border-color: #2a9d97; }
+  body.night .fc-date { color: #54707a; }
+  body.night .fc-lo { color: #54707a; }
+  body.night .fc-rain { color: #6e8a93; }
+  body.night .fc-rain-high { color: #7cc3f5; }
+  body.night .forecast-empty { color: #54707a; }
+
+  /* self-test: smallest single strip */
+  .test-card {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-top: 10px;
+    padding: 8px 18px;
+  }
+  .test-head {
+    display: block;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin: 0 20px 0 0;
+    padding-bottom: 0;
+  }
+  .test-head h2 { font-size: 14.5px; white-space: nowrap; }
+  .test-head span { font-size: 11.5px; margin-left: 0; }
+  .test-list { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .test-list li { padding: 2px 10px 2px 0; }
+  .test-name { font-size: 13.5px; }
+  .badge { margin-top: 4px; padding: 2px 9px; font-size: 11px; }
+
+  .actions { margin-top: 10px; }
+  .action { padding: 10px 16px; }
+  .action .icon { width: 36px; height: 36px; margin-right: 12px; }
+  .action .icon svg { margin-top: 6px; }
+  .action-title { font-size: 16.5px; }
+  .action-sub { font-size: 12.5px; }
+
+  @media (max-height: 760px) and (min-width: 761px) {
+    .app { padding: 11px 18px 10px 18px; }
+    .topbar { margin-bottom: 8px; }
+    .greeting { font-size: 19px; }
+    .clock { font-size: 138px; }
+    .seconds { font-size: 38px; }
+    .date-line { font-size: 25px; }
+    .holiday-card { margin-bottom: 10px; padding: 13px 20px; }
+    .holiday-label { font-size: 14px; }
+    .holiday-name { font-size: 30px; margin-top: 4px; }
+    .holiday-range { font-size: 15.5px; }
+    .holiday-count { margin-top: 6px; }
+    .holiday-count-num { font-size: 50px; }
+    .holiday-count-prefix, .holiday-count-label { font-size: 17px; }
+    .speed-card { padding: 12px 16px; }
+    .speed-value { font-size: 23px; }
+    .speed-status { min-height: 18px; }
+    .weather-card { margin-top: 10px; padding: 11px 20px; }
+    .weather-temp { font-size: 56px; margin-right: 16px; }
+    .weather-main { width: 222px; }
+    .weather-cond { font-size: 21px; }
+    .weather-detail { font-size: 14px; }
+    .fc-cell { padding: 5px 2px 4px 2px; }
+    .fc-cond { font-size: 14.5px; margin-top: 1px; }
+    .fc-temp { font-size: 13.5px; }
+    .test-card { margin-top: 10px; padding: 7px 16px; }
+    .actions { margin-top: 10px; }
+    .action { padding: 9px 14px; }
+  }
+
+  @media (max-width: 760px) {
+    .app { padding: 14px 14px 20px 14px; }
+    .clock-card { padding: 18px 20px; }
+    .greeting { font-size: 18px; }
+    .clock { font-size: 100px; }
+    .seconds { font-size: 30px; }
+    .date-line { font-size: 21px; }
+    .holiday-card { margin-bottom: 14px; }
+    .holiday-name { font-size: 30px; }
+    .holiday-count-num { font-size: 56px; }
+    .weather-body { -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+    .weather-temp { font-size: 52px; margin-right: 16px; }
+    .weather-main { -webkit-flex: 1; flex: 1; width: auto; min-width: 170px; }
+    .weather-cond { font-size: 20px; white-space: normal; }
+    .forecast-row {
+      -webkit-flex: none;
+      flex: none;
+      width: 100%;
+      margin: 12px 0 0 0;
+      -webkit-flex-wrap: wrap;
+      flex-wrap: wrap;
+    }
+    .fc-cell {
+      -webkit-flex: none;
+      flex: none;
+      width: 23.5%;
+      margin: 0 2% 8px 0;
+    }
+    .fc-cell + .fc-cell { margin-left: 0; }
+    .test-card {
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-align-items: stretch;
+      align-items: stretch;
+    }
+    .test-head { margin: 0 0 6px 0; }
+    .test-list li {
+      -webkit-flex: none;
+      flex: none;
+      width: 50%;
+      margin-bottom: 8px;
+    }
+    .speed-value { font-size: 21px; }
+  }
+
+  /* ---------- weather extra line: AQI / UV / sunrise-sunset ---------- */
+  .weather-extra {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e3ebee;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: #5d767e;
+  }
+  .aqi-chip {
+    display: inline-block;
+    padding: 2px 11px;
+    border-radius: 999px;
+    font-weight: 700;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .aqi-good { background: #dff2e6; color: #1e7d4f; }
+  .aqi-moderate { background: #fdf0d3; color: #9a6b12; }
+  .aqi-usg { background: #fde8d7; color: #b45a12; }
+  .aqi-unhealthy { background: #fbe3e3; color: #b03030; }
+  .aqi-very { background: #efe3f7; color: #6d28a8; }
+  .aqi-hazard { background: #f3d9d9; color: #7a1f1f; }
+  body.night .weather-extra { border-top-color: #1d333c; color: #8fb0ba; }
+  body.night .aqi-good { background: #14532d; color: #bbf7d0; }
+  body.night .aqi-moderate { background: #4a3808; color: #f5d78a; }
+  body.night .aqi-usg { background: #4d2c0a; color: #f7c08a; }
+  body.night .aqi-unhealthy { background: #4a1a1a; color: #f3b3b3; }
+  body.night .aqi-very { background: #351a4d; color: #d9b8f7; }
+  body.night .aqi-hazard { background: #3d1414; color: #f0a8a8; }
+
+  /* ---------- idle photo frame ---------- */
+  .frame-mode {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 50;
+    overflow: hidden;
+    background: #0a1418;
+    background: -webkit-linear-gradient(160deg, #17323a 0%, #0a1418 70%);
+    background: linear-gradient(160deg, #17323a 0%, #0a1418 70%);
+    color: #ffffff;
+  }
+  .frame-mode.show { display: block; }
+  .frame-img {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    -webkit-transition: opacity 1.2s ease;
+    transition: opacity 1.2s ease;
+  }
+  .frame-img.visible { opacity: 1; }
+  .frame-mode.frame-night .frame-img { display: none; }
+  .frame-overlay {
+    position: absolute;
+    left: 28px; bottom: 28px;
+    z-index: 3;
+    padding: 14px 22px 16px 22px;
+    border-radius: 18px;
+    background: rgba(10, 20, 24, 0.45);
+  }
+  .frame-clock {
+    font-size: 88px;
+    line-height: 1.05;
+    font-weight: 200;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+  .frame-date { font-size: 23px; font-weight: 500; margin-top: 2px; white-space: nowrap; }
+  .frame-temp { font-size: 20px; color: #d7e6eb; margin-top: 3px; white-space: nowrap; }
+  .frame-hint {
+    position: absolute;
+    right: 24px; bottom: 24px;
+    z-index: 3;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(10, 20, 24, 0.4);
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.75);
+    white-space: nowrap;
+  }
+  /* 22:00-06:00: dark big clock, no photos */
+  .frame-mode.frame-night { background: #050b0e; }
+  .frame-mode.frame-night .frame-overlay {
+    left: 0; right: 0; bottom: auto; top: 50%;
+    margin-top: -170px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+  }
+  .frame-mode.frame-night .frame-clock { font-size: 220px; color: #b9cfd6; }
+  .frame-mode.frame-night .frame-date { font-size: 30px; color: #6e8a93; }
+  .frame-mode.frame-night .frame-temp { font-size: 24px; color: #54707a; }
+  .frame-mode.frame-night .frame-hint {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  @media (max-height: 760px) and (min-width: 761px) {
+    .weather-extra { margin-top: 7px; padding-top: 7px; font-size: 13.5px; }
+    .frame-clock { font-size: 76px; }
+    .frame-date { font-size: 20px; }
+    .frame-temp { font-size: 18px; }
+    .frame-mode.frame-night .frame-overlay { margin-top: -150px; }
+    .frame-mode.frame-night .frame-clock { font-size: 190px; }
+  }
+
+  @media (max-width: 760px) {
+    .weather-extra { font-size: 13.5px; line-height: 1.7; }
+    .frame-overlay { left: 16px; bottom: 16px; padding: 10px 16px 12px 16px; }
+    .frame-clock { font-size: 58px; }
+    .frame-date { font-size: 17px; }
+    .frame-temp { font-size: 15px; }
+    .frame-hint { right: 16px; bottom: auto; top: 16px; font-size: 12px; }
+    .frame-mode.frame-night .frame-overlay { margin-top: -110px; }
+    .frame-mode.frame-night .frame-clock { font-size: 120px; }
+    .frame-mode.frame-night .frame-date { font-size: 20px; }
+    .frame-mode.frame-night .frame-temp { font-size: 17px; }
+  }
+
+  /* ---------- radio row (Nightride FM + SomaFM backup) ---------- */
+  .radio-row {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    display: -webkit-flex;
+    display: flex;
+    margin-top: 10px;
+  }
+  .radio-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #17323a;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(23,50,58,0.08);
+    min-height: 44px;
+  }
+  .radio-btn + .radio-btn { margin-left: 10px; }
+  .radio-btn:active { background: #eef4f6; }
+  .radio-btn .icon {
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: #5b4a8a;
+    color: #ffffff;
+    text-align: center;
+    margin-right: 10px;
+  }
+  .radio-btn .icon svg { margin-top: 4px; }
+  .radio-name { font-size: 15.5px; font-weight: 700; white-space: nowrap; }
+  .radio-state {
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: 12.5px;
+    color: #8aa3ab;
+    white-space: nowrap;
+  }
+  .radio-btn.failed .radio-state { color: #b03030; font-weight: 700; }
+  body.night .radio-btn.failed .radio-state { color: #f3b3b3; }
+  .radio-btn.on { background: #177e7a; color: #ffffff; }
+  .radio-btn.on .radio-state { color: #c8ecea; }
+  body.night .radio-btn { background: #101f26; color: #cfe0e5; box-shadow: none; }
+  body.night .radio-btn:active { background: #162b34; }
+  body.night .radio-state { color: #6e8a93; }
+  body.night .radio-btn.on { background: #145a57; color: #ffffff; }
+  body.night .radio-btn.on .radio-state { color: #a8d8d5; }
+
+  @media (max-height: 760px) and (min-width: 761px) {
+    .radio-row { margin-top: 10px; }
+    .radio-btn { padding: 7px 10px; min-height: 40px; }
+    .radio-btn .icon { width: 30px; height: 30px; margin-right: 8px; }
+    .radio-btn .icon svg { margin-top: 3px; }
+    .radio-name { font-size: 14.5px; }
+    .radio-state { font-size: 12px; }
+    /* reclaim height for the radio row on short landscape */
+    .holiday-card { padding: 10px 20px; }
+    .holiday-name { font-size: 26px; }
+    .holiday-range { font-size: 14px; }
+    .holiday-count-num { font-size: 38px; }
+    .clock { font-size: 124px; }
+  }
+
+  @media (max-width: 760px) {
+    .radio-row { -webkit-flex-direction: column; flex-direction: column; }
+    .radio-btn + .radio-btn { margin-left: 0; margin-top: 12px; }
+  }
+</style>
+</head>
+<body class="night">
+<div class="app">
+
+  <div class="topbar">
+    <div class="title-block">
+      <h1>家庭儀表板測試頁</h1>
+    </div>
+    <div class="summary-pill" id="summaryPill">檢測中…</div>
+  </div>
+
+  <div class="main-row">
+   <div class="col-left">
+    <section class="card clock-card">
+      <div class="greeting" id="greeting">你好</div>
+      <div class="clock-wrap" id="clockWrap">
+        <span class="clock" id="clock">--:--</span><span class="seconds" id="seconds">--</span>
+      </div>
+      <div class="date-line" id="dateLine">載入中…</div>
+    </section>
+   </div>
+
+   <div class="col-right">
+    <section class="card holiday-card" id="holidayCard">
+      <div><span class="holiday-label" id="holidayLabel">下一個連續假期</span></div>
+      <div class="holiday-name" id="holidayName">載入中…</div>
+      <div class="holiday-range" id="holidayRange"></div>
+      <div class="holiday-count">
+        <span class="holiday-count-prefix" id="holidayCountPrefix"></span><span class="holiday-count-num" id="holidayCount">--</span><span class="holiday-count-label" id="holidayCountLabel">天後開始</span>
+      </div>
+    </section>
+
+    <section class="card speed-card">
+      <div class="panel-head">
+        <h2>網路測速</h2>
+        <button type="button" class="speed-btn" id="speedBtn">開始測速</button>
+      </div>
+      <div class="speed-metrics">
+        <div class="speed-metric">
+          <div class="speed-label">延遲</div>
+          <div class="speed-value" id="pingValue">-- <small>ms</small></div>
+        </div>
+        <div class="speed-metric">
+          <div class="speed-label">下載速度</div>
+          <div class="speed-value" id="downloadValue">-- <small>Mbps</small></div>
+        </div>
+        <div class="speed-metric">
+          <div class="speed-label">上傳速度</div>
+          <div class="speed-value" id="uploadValue">-- <small>Mbps</small></div>
+        </div>
+      </div>
+      <div class="speed-bar-track"><div class="speed-bar" id="speedBar"></div></div>
+      <div class="speed-status" id="speedStatus">尚未測速</div>
+      <div class="speed-note" id="speedNote">Cloudflare</div>
+    </section>
+   </div>
+  </div>
+
+    <section class="card weather-card">
+      <div class="panel-head">
+        <h2>台北天氣 · 未來一週</h2>
+        <span class="panel-meta" id="weatherMeta">載入中…</span>
+      </div>
+      <div class="weather-body">
+        <div class="weather-temp" id="weatherTemp">--<small>°C</small></div>
+        <div class="weather-main">
+          <div class="weather-cond"><span id="weatherCond">載入中</span><span class="umbrella" id="umbrella">記得帶傘</span></div>
+          <div class="weather-detail" id="weatherDetail">正在取得天氣資料…</div>
+        </div>
+        <div class="forecast-row" id="forecastRow">
+          <div class="forecast-empty">載入中…</div>
+        </div>
+      </div>
+      <div class="weather-extra" id="weatherExtra">空氣品質待確認　·　紫外線待確認　·　日出日落待確認</div>
+    </section>
+
+    <section class="card test-card">
+      <div class="test-head">
+        <h2>自我檢測</h2>
+        <span id="testCount">檢測中</span>
+      </div>
+      <ul class="test-list">
+        <li id="rowHttps">
+          <span class="dot"></span>
+          <div class="test-main">
+            <div class="test-name">HTTPS</div>
+          </div>
+          <span class="badge">檢測中</span>
+        </li>
+        <li id="rowJs">
+          <span class="dot"></span>
+          <div class="test-main">
+            <div class="test-name">JavaScript</div>
+          </div>
+          <span class="badge">檢測中</span>
+        </li>
+        <li id="rowStorage">
+          <span class="dot"></span>
+          <div class="test-main">
+            <div class="test-name">本機儲存</div>
+          </div>
+          <span class="badge">檢測中</span>
+        </li>
+        <li id="rowAudio">
+          <span class="dot"></span>
+          <div class="test-main">
+            <div class="test-name">Web Audio</div>
+          </div>
+          <span class="badge">檢測中</span>
+        </li>
+        <li id="rowTouch">
+          <span class="dot"></span>
+          <div class="test-main">
+            <div class="test-name">觸控</div>
+          </div>
+          <span class="badge">等待觸控</span>
+        </li>
+        <li id="rowScreen">
+          <span class="dot"></span>
+          <div class="test-main">
+            <div class="test-name">螢幕尺寸</div>
+          </div>
+          <span class="badge">檢測中</span>
+        </li>
+      </ul>
+    </section>
+
+  <div class="radio-row">
+    <button type="button" class="radio-btn" data-name="Chillsynth" data-url="https://stream.nightride.fm/chillsynth.mp3">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" stroke="none"><path d="M8 5v14l11-7z"></path></svg>
+      </span>
+      <span class="radio-name">Chillsynth</span>
+      <span class="radio-state"></span>
+    </button>
+    <button type="button" class="radio-btn" data-name="Nightride" data-url="https://stream.nightride.fm/nightride.mp3">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" stroke="none"><path d="M8 5v14l11-7z"></path></svg>
+      </span>
+      <span class="radio-name">Nightride</span>
+      <span class="radio-state"></span>
+    </button>
+    <button type="button" class="radio-btn" data-name="Spacesynth" data-url="https://stream.nightride.fm/spacesynth.mp3">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" stroke="none"><path d="M8 5v14l11-7z"></path></svg>
+      </span>
+      <span class="radio-name">Spacesynth</span>
+      <span class="radio-state"></span>
+    </button>
+    <button type="button" class="radio-btn" data-name="Groove Salad" data-url="https://ice1.somafm.com/groovesalad-128-mp3">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff" stroke="none"><path d="M8 5v14l11-7z"></path></svg>
+      </span>
+      <span class="radio-name">Groove Salad</span>
+      <span class="radio-state"></span>
+    </button>
+  </div>
+  <audio id="radioAudio" preload="none" playsinline webkit-playsinline></audio>
+
+  <div class="actions">
+    <a class="action" href="music://">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+      </span>
+      <span>
+        <span class="action-title">音樂 App</span>
+      </span>
+    </a>
+    <button type="button" class="action teal" id="noiseBtn">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M3 10v4"></path><path d="M7.5 7v10"></path><path d="M12 4v16"></path><path d="M16.5 7v10"></path><path d="M21 10v4"></path></svg>
+      </span>
+      <span>
+        <span class="action-title" id="noiseTitle">白噪音</span>
+      </span>
+    </button>
+    <button type="button" class="action amber" id="nightBtn">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+      </span>
+      <span>
+        <span class="action-title" id="nightTitle">夜間模式 · 開</span>
+      </span>
+    </button>
+    <button type="button" class="action" id="frameBtn">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+      </span>
+      <span>
+        <span class="action-title">相框模式</span>
+      </span>
+    </button>
+  </div>
+
+</div>
+
+<!-- idle photo frame: tap anywhere to return to the dashboard -->
+<div class="frame-mode" id="frameMode">
+  <img class="frame-img" id="frameImgA" alt="" />
+  <img class="frame-img" id="frameImgB" alt="" />
+  <div class="frame-overlay">
+    <div class="frame-clock" id="frameClock">--:--</div>
+    <div class="frame-date" id="frameDate"></div>
+    <div class="frame-temp" id="frameTemp"></div>
+  </div>
+  <div class="frame-hint">點一下返回 · 之後可換家人照片</div>
+</div>
+
+<script>
+(function () {
+  var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var passCount = 0;
+  var TOTAL = 6;
+  var counted = {};
+
+  function el(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function updateSummary() {
+    var pill = el('summaryPill');
+    el('testCount').innerHTML = passCount + ' / ' + TOTAL;
+    if (passCount >= TOTAL) {
+      pill.innerHTML = '全部通過';
+      pill.className = 'summary-pill all-pass';
+    } else {
+      pill.innerHTML = passCount + ' / ' + TOTAL;
+      pill.className = 'summary-pill';
+    }
+  }
+
+  function setRow(rowId, state, badgeText, detailText) {
+    var row = el(rowId);
+    if (!row) { return; }
+    row.className = state;
+    var badge = row.getElementsByClassName('badge')[0];
+    if (badge) { badge.innerHTML = badgeText; }
+    if (state === 'pass' && !counted[rowId]) {
+      counted[rowId] = true;
+      passCount += 1;
+    }
+    updateSummary();
+  }
+
+  /* ---------- clock ---------- */
+  var shiftOffsets = [[0, 0], [3, 1], [0, 3], [-3, 1]];
+  function updateClock() {
+    var now = new Date();
+    var h = now.getHours();
+    el('clock').innerHTML = pad(h) + ':' + pad(now.getMinutes());
+    el('seconds').innerHTML = pad(now.getSeconds());
+    el('dateLine').innerHTML =
+      now.getFullYear() + ' 年 ' + (now.getMonth() + 1) + ' 月 ' + now.getDate() + ' 日　' + WEEKDAYS[now.getDay()];
+    var greeting = '夜深了';
+    if (h >= 5 && h < 11) { greeting = '早安'; }
+    else if (h >= 11 && h < 14) { greeting = '午安'; }
+    else if (h >= 14 && h < 18) { greeting = '下午好'; }
+    else if (h >= 18 && h < 23) { greeting = '晚安'; }
+    el('greeting').innerHTML = greeting;
+    /* tiny position shift each minute, eases burn-in on an always-on screen */
+    var offset = shiftOffsets[now.getMinutes() % 4];
+    el('clockWrap').style.webkitTransform = 'translate(' + offset[0] + 'px,' + offset[1] + 'px)';
+    el('clockWrap').style.transform = 'translate(' + offset[0] + 'px,' + offset[1] + 'px)';
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* ---------- next long weekend (Taiwan, official calendar) ---------- */
+  var HOLIDAYS = [
+    ['2026-12-25', '2026-12-27', '行憲紀念日'],
+    ['2027-01-01', '2027-01-03', '元旦'],
+    ['2027-02-04', '2027-02-10', '春節'],
+    ['2027-02-27', '2027-03-01', '和平紀念日'],
+    ['2027-04-03', '2027-04-06', '兒童節／清明節'],
+    ['2027-04-30', '2027-05-02', '勞動節'],
+    ['2027-10-09', '2027-10-11', '國慶日'],
+    ['2027-10-23', '2027-10-25', '光復節'],
+    ['2027-12-24', '2027-12-26', '行憲紀念日'],
+    ['2027-12-31', '2028-01-02', '元旦']
+  ];
+
+  function parseYmd(text) {
+    if (!text) { return null; }
+    var parts = String(text).split('-');
+    if (parts.length !== 3) { return null; }
+    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  }
+  function fmtHolidayDate(d, withYear) {
+    return (withYear ? d.getFullYear() + '/' : '') +
+      (d.getMonth() + 1) + '/' + d.getDate() +
+      '（週' + '日一二三四五六'.charAt(d.getDay()) + '）';
+  }
+  function renderHoliday() {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var found = null;
+    var i;
+    for (i = 0; i < HOLIDAYS.length; i++) {
+      var start = parseYmd(HOLIDAYS[i][0]);
+      var end = parseYmd(HOLIDAYS[i][1]);
+      if (today.getTime() <= end.getTime()) {
+        found = { start: start, end: end, name: HOLIDAYS[i][2] };
+        break;
+      }
+    }
+    if (!found) {
+      el('holidayCard').className = 'card holiday-card';
+      el('holidayLabel').innerHTML = '下一個連續假期';
+      el('holidayName').innerHTML = '連假待確認';
+      el('holidayRange').innerHTML = '';
+      el('holidayCountPrefix').innerHTML = '';
+      el('holidayCount').innerHTML = '--';
+      el('holidayCountLabel').innerHTML = '';
+      return;
+    }
+    var totalDays = Math.round((found.end.getTime() - found.start.getTime()) / 86400000) + 1;
+    el('holidayName').innerHTML = found.name;
+    el('holidayRange').innerHTML =
+      fmtHolidayDate(found.start, found.start.getFullYear() !== today.getFullYear()) +
+      ' – ' +
+      fmtHolidayDate(found.end, found.end.getFullYear() !== found.start.getFullYear()) +
+      ' · 共 ' + totalDays + ' 天';
+    if (today.getTime() >= found.start.getTime()) {
+      el('holidayCard').className = 'card holiday-card in-holiday';
+      el('holidayLabel').innerHTML = '連假中';
+      el('holidayCountPrefix').innerHTML = '還剩';
+      el('holidayCount').innerHTML =
+        String(Math.round((found.end.getTime() - today.getTime()) / 86400000) + 1);
+      el('holidayCountLabel').innerHTML = '天（含今天）';
+    } else {
+      var daysUntil = Math.round((found.start.getTime() - today.getTime()) / 86400000);
+      el('holidayCard').className = 'card holiday-card';
+      el('holidayLabel').innerHTML = '下一個連續假期';
+      el('holidayCountPrefix').innerHTML = '';
+      el('holidayCount').innerHTML = String(daysUntil);
+      el('holidayCountLabel').innerHTML = daysUntil === 1 ? '天後開始 · 明天' : '天後開始';
+    }
+  }
+  renderHoliday();
+  setInterval(renderHoliday, 60 * 1000);
+
+  /* ---------- self tests ---------- */
+  if (window.location.protocol === 'https:') {
+    setRow('rowHttps', 'pass', '通過', '以 HTTPS 開啟，舊系統憑證驗證沒問題');
+  } else {
+    setRow('rowHttps', 'fail', '未通過', '目前以 ' + window.location.protocol + ' 開啟，不是 HTTPS');
+  }
+
+  if (typeof XMLHttpRequest !== 'undefined') {
+    setRow('rowJs', 'pass', '通過', 'ES5 語法與 XMLHttpRequest 都可用');
+  } else {
+    setRow('rowJs', 'fail', '未通過', '找不到 XMLHttpRequest');
+  }
+
+  /* ---------- local storage with cookie fallback ----------
+     Old Safari (private mode / storage restrictions) can reject
+     localStorage; fall back to a cookie, then to memory only. */
+  var memoryStore = {};
+  var storageMethod = 'memory';
+
+  function cookieSet(key, value, days) {
+    var expires = '';
+    if (days) {
+      var date = new Date();
+      date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+      expires = '; expires=' + date.toUTCString();
+    }
+    document.cookie = key + '=' + encodeURIComponent(value) + expires + '; path=/';
+  }
+  function cookieGet(key) {
+    var prefix = key + '=';
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    var i;
+    for (i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      while (part.charAt(0) === ' ') { part = part.substring(1); }
+      if (part.indexOf(prefix) === 0) {
+        return decodeURIComponent(part.substring(prefix.length));
+      }
+    }
+    return null;
+  }
+  function cookieRemove(key) {
+    document.cookie = key + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+  }
+
+  function storageSet(key, value) {
+    memoryStore[key] = value;
+    if (storageMethod === 'localStorage') {
+      try { window.localStorage.setItem(key, value); return; }
+      catch (err) { storageMethod = 'cookie'; }
+    }
+    if (storageMethod === 'cookie') {
+      try { cookieSet(key, value, 365); } catch (err2) { /* memory only */ }
+    }
+  }
+  function storageGet(key) {
+    if (storageMethod === 'localStorage') {
+      try {
+        var fromLocal = window.localStorage.getItem(key);
+        if (fromLocal !== null) { return fromLocal; }
+      } catch (err) { /* fall through */ }
+    }
+    if (storageMethod === 'cookie') {
+      var fromCookie = cookieGet(key);
+      if (fromCookie !== null) { return fromCookie; }
+    }
+    return typeof memoryStore[key] !== 'undefined' ? memoryStore[key] : null;
+  }
+
+  (function testStorage() {
+    var testKey = '__dashboard_test__';
+    try {
+      window.localStorage.setItem(testKey, 'ok');
+      var readBack = window.localStorage.getItem(testKey);
+      window.localStorage.removeItem(testKey);
+      if (readBack === 'ok') {
+        storageMethod = 'localStorage';
+        setRow('rowStorage', 'pass', '通過', '使用 localStorage，可寫入並讀回，設定能存在本機');
+        return;
+      }
+    } catch (err) { /* localStorage rejected, try cookie next */ }
+
+    try {
+      cookieSet(testKey, 'ok', 1);
+      var cookieBack = cookieGet(testKey);
+      cookieRemove(testKey);
+      if (cookieBack === 'ok') {
+        storageMethod = 'cookie';
+        setRow('rowStorage', 'pass', '通過（cookie）',
+          'localStorage 不可用（可能是無痕模式），改用 cookie 儲存，設定仍可保留');
+        return;
+      }
+    } catch (err2) { /* cookie also unavailable */ }
+
+    storageMethod = 'memory';
+    setRow('rowStorage', 'fail', '未通過',
+      'localStorage 與 cookie 都不可用，僅能用記憶體，重新整理後設定會消失');
+  })();
+
+  var AudioCtor = window.AudioContext || window.webkitAudioContext;
+  if (AudioCtor) {
+    setRow('rowAudio', 'pass', '通過', '支援 Web Audio，按下方白噪音實際試聽');
+  } else {
+    setRow('rowAudio', 'fail', '未通過', '這台裝置不支援 Web Audio');
+  }
+
+  setRow('rowTouch', 'wait', '等待觸控', '點一下畫面任意處完成這一項');
+  var touchDone = false;
+  function markTouch() {
+    if (touchDone) { return; }
+    touchDone = true;
+    setRow('rowTouch', 'pass', '通過', '已偵測到觸控／點按輸入');
+  }
+  document.addEventListener('touchstart', markTouch, false);
+  document.addEventListener('click', markTouch, false);
+
+  function checkScreen() {
+    var w = window.innerWidth || document.documentElement.clientWidth;
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    var ratio = window.devicePixelRatio || 1;
+    var orient = w >= h ? '橫向' : '直向';
+    if (w > 0 && h > 0) {
+      setRow('rowScreen', 'pass', '通過',
+        '目前 ' + w + ' × ' + h + '（' + orient + '），像素比 ' + ratio + '，預期 1024 × 768');
+    } else {
+      setRow('rowScreen', 'fail', '未通過', '讀不到視窗尺寸');
+    }
+  }
+  checkScreen();
+  window.addEventListener('resize', checkScreen, false);
+  window.addEventListener('orientationchange', checkScreen, false);
+
+  /* ---------- weather (Open-Meteo, Taipei) ---------- */
+  var WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=25.033&longitude=121.565' +
+    '&current=temperature_2m,relative_humidity_2m,weather_code' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset' +
+    '&forecast_days=7&timezone=Asia%2FTaipei';
+  var WEATHER_CODES = {
+    0: '晴天', 1: '大致晴朗', 2: '多雲', 3: '陰天',
+    45: '有霧', 48: '霧淞',
+    51: '毛毛雨', 53: '毛毛雨', 55: '毛毛雨', 56: '凍毛毛雨', 57: '凍毛毛雨',
+    61: '小雨', 63: '下雨', 65: '大雨', 66: '凍雨', 67: '凍雨',
+    71: '小雪', 73: '下雪', 75: '大雪', 77: '雪粒',
+    80: '陣雨', 81: '陣雨', 82: '強陣雨', 85: '陣雪', 86: '陣雪',
+    95: '雷雨', 96: '雷雨夾冰雹', 99: '雷雨夾冰雹'
+  };
+  var RAIN_CODES = { 51: 1, 53: 1, 55: 1, 56: 1, 57: 1, 61: 1, 63: 1, 65: 1, 66: 1, 67: 1,
+    80: 1, 81: 1, 82: 1, 95: 1, 96: 1, 99: 1 };
+  var SHORT_CODES = {
+    0: '晴', 1: '晴', 2: '多雲', 3: '陰',
+    45: '霧', 48: '霧',
+    51: '毛毛雨', 53: '毛毛雨', 55: '毛毛雨', 56: '毛毛雨', 57: '毛毛雨',
+    61: '小雨', 63: '雨', 65: '大雨', 66: '雨', 67: '雨',
+    71: '雪', 73: '雪', 75: '雪', 77: '雪',
+    80: '陣雨', 81: '陣雨', 82: '強陣雨', 85: '陣雪', 86: '陣雪',
+    95: '雷雨', 96: '雷雨', 99: '雷雨'
+  };
+  var lastWeather = null;
+
+  function isNum(v) { return typeof v === 'number' && !isNaN(v); }
+  function fmtTemp(v) { return isNum(v) ? v.toFixed(1) : '--'; }
+  function fmtClock(ts) {
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function renderForecast(list) {
+    var row = el('forecastRow');
+    if (!row) { return; }
+    if (!list || !list.length) {
+      row.innerHTML = '<div class="forecast-empty">載入中…</div>';
+      return;
+    }
+    var html = '';
+    var i;
+    for (i = 0; i < list.length && i < 7; i++) {
+      var f = list[i];
+      var d = parseYmd(f.date);
+      var dayLabel = i === 0 ? '今天'
+        : (d ? '週' + '日一二三四五六'.charAt(d.getDay()) : '--');
+      var dateLabel = d ? (d.getMonth() + 1) + '/' + d.getDate() : '';
+      var cond = SHORT_CODES[f.code] || '—';
+      var hi = isNum(f.max) ? Math.round(f.max) + '°' : '--°';
+      var lo = isNum(f.min) ? Math.round(f.min) + '°' : '--°';
+      var rain = isNum(f.prob) ? Math.round(f.prob) + '%' : '--%';
+      var rainClass = isNum(f.prob) && f.prob >= 50 ? 'fc-rain fc-rain-high' : 'fc-rain';
+      html += '<div class="fc-cell' + (i === 0 ? ' fc-today' : '') + '">' +
+        '<div class="fc-day">' + dayLabel +
+        ' <span class="fc-date">' + dateLabel + '</span></div>' +
+        '<div class="fc-cond">' + cond + '</div>' +
+        '<div class="fc-temp"><b>' + hi + '</b> <span class="fc-lo">/ ' + lo + '</span></div>' +
+        '<div class="' + rainClass + '">雨 ' + rain + '</div>' +
+        '</div>';
+    }
+    row.innerHTML = html;
+  }
+
+  function renderWeather(w, metaText) {
+    el('weatherTemp').innerHTML = fmtTemp(w.temp) + '<small>°C</small>';
+    el('weatherCond').innerHTML = WEATHER_CODES[w.code] || '天氣狀況未知';
+    var parts = [];
+    if (isNum(w.humidity)) { parts.push('濕度 ' + Math.round(w.humidity) + '%'); }
+    if (isNum(w.max) && isNum(w.min)) {
+      parts.push('今日 ' + fmtTemp(w.min) + '° ~ ' + fmtTemp(w.max) + '°');
+    }
+    if (isNum(w.prob)) { parts.push('降雨機率 ' + Math.round(w.prob) + '%'); }
+    el('weatherDetail').innerHTML = parts.length ? parts.join('　·　') : '待確認';
+    var needUmbrella = (isNum(w.prob) && w.prob >= 40) || !!RAIN_CODES[w.code];
+    el('umbrella').className = needUmbrella ? 'umbrella show' : 'umbrella';
+    el('weatherMeta').innerHTML = metaText + ' · Open-Meteo';
+    renderForecast(w.forecast);
+    renderWeatherExtra();
+  }
+
+  /* ---------- weather extra: AQI / PM2.5 / UV / sunrise-sunset ---------- */
+  var lastAqi = null;
+
+  function aqiLevel(aqi) {
+    if (aqi <= 50) { return { text: '良好', cls: 'aqi-good' }; }
+    if (aqi <= 100) { return { text: '普通', cls: 'aqi-moderate' }; }
+    if (aqi <= 150) { return { text: '對敏感族群不健康', cls: 'aqi-usg' }; }
+    if (aqi <= 200) { return { text: '不健康', cls: 'aqi-unhealthy' }; }
+    if (aqi <= 300) { return { text: '非常不健康', cls: 'aqi-very' }; }
+    return { text: '危害', cls: 'aqi-hazard' };
+  }
+  function uvLevel(uv) {
+    if (uv < 3) { return '低'; }
+    if (uv < 6) { return '中等'; }
+    if (uv < 8) { return '高'; }
+    if (uv < 11) { return '很高'; }
+    return '極高';
+  }
+  function renderWeatherExtra() {
+    var node = el('weatherExtra');
+    if (!node) { return; }
+    var aqiPart;
+    if (lastAqi && isNum(lastAqi.aqi)) {
+      var level = aqiLevel(lastAqi.aqi);
+      aqiPart = '空氣品質 <span class="aqi-chip ' + level.cls + '">AQI ' +
+        Math.round(lastAqi.aqi) + ' ' + level.text + '</span> ' +
+        (isNum(lastAqi.pm) ? 'PM2.5 ' + Math.round(lastAqi.pm) + ' µg/m³' : 'PM2.5 待確認');
+    } else {
+      aqiPart = '空氣品質待確認';
+    }
+    var uvPart = '紫外線待確認';
+    if (lastWeather && isNum(lastWeather.uv)) {
+      uvPart = '紫外線 UV ' + Math.round(lastWeather.uv) + ' ' + uvLevel(lastWeather.uv);
+    }
+    var sunPart = '日出日落待確認';
+    if (lastWeather && lastWeather.sunrise && lastWeather.sunset) {
+      sunPart = '日出 ' + lastWeather.sunrise + '／日落 ' + lastWeather.sunset;
+    }
+    node.innerHTML = aqiPart + '　·　' + uvPart + '　·　' + sunPart;
+  }
+
+  function weatherFailed(reason) {
+    if (lastWeather) {
+      renderWeather(lastWeather,
+        '更新失敗 · ' + fmtClock(lastWeather.updatedAt));
+    } else {
+      el('weatherTemp').innerHTML = '--<small>°C</small>';
+      el('weatherCond').innerHTML = '天氣待確認';
+      el('weatherDetail').innerHTML = '更新失敗，30 分鐘後重試';
+      el('umbrella').className = 'umbrella';
+      el('weatherMeta').innerHTML = '更新失敗';
+      el('forecastRow').innerHTML =
+        '<div class="forecast-empty">預報待確認</div>';
+    }
+  }
+
+  function loadWeather() {
+    var xhr = new XMLHttpRequest();
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (settled) { return; }
+      settled = true;
+      try { xhr.abort(); } catch (err) { /* ignore */ }
+      weatherFailed('連線逾時');
+    }, 15000);
+    xhr.open('GET', WEATHER_URL, true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4 || settled) { return; }
+      settled = true;
+      clearTimeout(timer);
+      if (xhr.status < 200 || xhr.status >= 300) {
+        weatherFailed('伺服器回應 ' + xhr.status);
+        return;
+      }
+      var data = null;
+      try { data = JSON.parse(xhr.responseText); } catch (err) { data = null; }
+      if (!data || !data.current || !data.daily) {
+        weatherFailed('回傳資料格式異常');
+        return;
+      }
+      var forecast = [];
+      var dayCount = data.daily.time ? data.daily.time.length : 0;
+      var di;
+      for (di = 0; di < dayCount && di < 7; di++) {
+        forecast.push({
+          date: data.daily.time[di],
+          code: data.daily.weather_code ? data.daily.weather_code[di] : null,
+          max: data.daily.temperature_2m_max ? data.daily.temperature_2m_max[di] : null,
+          min: data.daily.temperature_2m_min ? data.daily.temperature_2m_min[di] : null,
+          prob: data.daily.precipitation_probability_max
+            ? data.daily.precipitation_probability_max[di] : null
+        });
+      }
+      function timePart(s) {
+        if (!s) { return null; }
+        var idx = String(s).indexOf('T');
+        return idx >= 0 ? String(s).substring(idx + 1, idx + 6) : null;
+      }
+      lastWeather = {
+        temp: data.current.temperature_2m,
+        uv: data.daily.uv_index_max ? data.daily.uv_index_max[0] : null,
+        sunrise: timePart(data.daily.sunrise ? data.daily.sunrise[0] : null),
+        sunset: timePart(data.daily.sunset ? data.daily.sunset[0] : null),
+        humidity: data.current.relative_humidity_2m,
+        code: data.current.weather_code,
+        max: data.daily.temperature_2m_max ? data.daily.temperature_2m_max[0] : null,
+        min: data.daily.temperature_2m_min ? data.daily.temperature_2m_min[0] : null,
+        prob: data.daily.precipitation_probability_max
+          ? data.daily.precipitation_probability_max[0] : null,
+        forecast: forecast,
+        updatedAt: new Date().getTime()
+      };
+      try { storageSet('dashboard_weather', JSON.stringify(lastWeather)); }
+      catch (err2) { /* cache is best-effort */ }
+      renderWeather(lastWeather, fmtClock(lastWeather.updatedAt));
+    };
+    xhr.onerror = function () {
+      if (settled) { return; }
+      settled = true;
+      clearTimeout(timer);
+      weatherFailed('網路連線失敗');
+    };
+    xhr.send(null);
+  }
+
+  (function initWeather() {
+    var cached = storageGet('dashboard_weather');
+    if (cached) {
+      try {
+        var parsed = JSON.parse(cached);
+        if (parsed && isNum(parsed.temp)) {
+          lastWeather = parsed;
+          renderWeather(lastWeather,
+            fmtClock(lastWeather.updatedAt) + ' · 更新中');
+        }
+      } catch (err) { /* ignore broken cache */ }
+    }
+    loadWeather();
+    setInterval(loadWeather, 30 * 60 * 1000);
+  })();
+
+  /* ---------- air quality (Open-Meteo Air Quality, Taipei) ---------- */
+  var AQI_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality' +
+    '?latitude=25.033&longitude=121.565&current=us_aqi,pm2_5';
+
+  function loadAqi() {
+    var xhr = new XMLHttpRequest();
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (settled) { return; }
+      settled = true;
+      try { xhr.abort(); } catch (err) { /* ignore */ }
+      renderWeatherExtra();
+    }, 15000);
+    xhr.open('GET', AQI_URL, true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4 || settled) { return; }
+      settled = true;
+      clearTimeout(timer);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        var data = null;
+        try { data = JSON.parse(xhr.responseText); } catch (err) { data = null; }
+        if (data && data.current && isNum(data.current.us_aqi)) {
+          lastAqi = {
+            aqi: data.current.us_aqi,
+            pm: data.current.pm2_5,
+            updatedAt: new Date().getTime()
+          };
+          try { storageSet('dashboard_aqi', JSON.stringify(lastAqi)); }
+          catch (err2) { /* cache is best-effort */ }
+        }
+      }
+      renderWeatherExtra();
+    };
+    xhr.onerror = function () {
+      if (settled) { return; }
+      settled = true;
+      clearTimeout(timer);
+      renderWeatherExtra();
+    };
+    xhr.send(null);
+  }
+
+  (function initAqi() {
+    var cached = storageGet('dashboard_aqi');
+    if (cached) {
+      try {
+        var parsed = JSON.parse(cached);
+        if (parsed && isNum(parsed.aqi)) { lastAqi = parsed; }
+      } catch (err) { /* ignore broken cache */ }
+    }
+    renderWeatherExtra();
+    loadAqi();
+    setInterval(loadAqi, 30 * 60 * 1000);
+  })();
+
+  /* ---------- network speed test (Cloudflare nearest node) ----------
+     Ping/download/upload all hit speed.cloudflare.com, which routes to
+     the nearest Cloudflare node, so this measures iPad -> home Wi-Fi ->
+     Chunghwa line -> general internet, not this page's own host. */
+  var speedRunning = false;
+  var CF_DOWN = 'https://speed.cloudflare.com/__down?bytes=';
+  var CF_UP = 'https://speed.cloudflare.com/__up';
+  var speedServerText = '';
+
+  function nowMs() {
+    if (window.performance && window.performance.now) { return window.performance.now(); }
+    return new Date().getTime();
+  }
+  function cfDownUrl(bytes) {
+    return CF_DOWN + bytes + '&r=' + new Date().getTime() + '-' +
+      Math.floor(Math.random() * 1000000000);
+  }
+  function setSpeedBar(pct) {
+    if (pct < 0) { pct = 0; }
+    if (pct > 100) { pct = 100; }
+    el('speedBar').style.width = pct + '%';
+  }
+  function setSpeedStatus(text, isError) {
+    var node = el('speedStatus');
+    node.innerHTML = text;
+    node.className = isError ? 'speed-status error' : 'speed-status';
+  }
+  function fmtMbps(v) {
+    if (v >= 100) { return String(Math.round(v)); }
+    return v.toFixed(1);
+  }
+  function updateSpeedNote() {
+    el('speedNote').innerHTML = 'Cloudflare';
+  }
+  function readSpeedServer(xhr) { /* server name not shown */ }
+  function finishSpeed(btnText) {
+    speedRunning = false;
+    var btn = el('speedBtn');
+    btn.disabled = false;
+    btn.innerHTML = btnText;
+  }
+  function makePayload(size) {
+    var chunk = '0123456789abcdefghijklmnopqrstuvwxyz';
+    while (chunk.length < size) { chunk += chunk; }
+    return chunk.substring(0, size);
+  }
+
+  /* One download round: 4 parallel workers, progress via XHR onprogress.
+     done(null) on total failure, else done({mbps, bytes, secs}). */
+  function downloadRound(totalBytes, perWorker, maxMs, barFrom, barTo, label, done) {
+    var WORKERS = 4;
+    var loaded = [0, 0, 0, 0];
+    var xhrs = [];
+    var active = 0;
+    var finished = false;
+    var started = nowMs();
+    var timer = setTimeout(function () { finish(true); }, maxMs);
+
+    function bytesLoaded() {
+      var sum = 0;
+      var k;
+      for (k = 0; k < WORKERS; k++) { sum += loaded[k]; }
+      return sum;
+    }
+    function liveMbps() {
+      var secs = (nowMs() - started) / 1000;
+      if (secs <= 0) { return 0; }
+      return bytesLoaded() * 8 / secs / 1000000;
+    }
+    function updateProgress() {
+      var frac = bytesLoaded() / totalBytes;
+      if (frac > 1) { frac = 1; }
+      setSpeedBar(barFrom + frac * (barTo - barFrom));
+      el('downloadValue').innerHTML = fmtMbps(liveMbps()) + ' <small>Mbps</small>';
+      setSpeedStatus(label + (bytesLoaded() / 1000000).toFixed(1) +
+        ' MB · ' + fmtMbps(liveMbps()) + ' Mbps', false);
+    }
+    function finish(timedOut) {
+      if (finished) { return; }
+      finished = true;
+      clearTimeout(timer);
+      if (timedOut) {
+        var k;
+        for (k = 0; k < xhrs.length; k++) {
+          try { xhrs[k].abort(); } catch (err) { /* ignore */ }
+        }
+      }
+      var bytes = bytesLoaded();
+      var secs = (nowMs() - started) / 1000;
+      if (bytes <= 0 || secs <= 0) { done(null); return; }
+      done({ mbps: bytes * 8 / secs / 1000000, bytes: bytes, secs: secs });
+    }
+    function worker(idx) {
+      active += 1;
+      var xhr = new XMLHttpRequest();
+      xhrs.push(xhr);
+      var settled = false;
+      xhr.open('GET', cfDownUrl(perWorker), true);
+      try { xhr.responseType = 'arraybuffer'; } catch (err) { /* older engines */ }
+      xhr.onprogress = function (e) {
+        if (finished) { return; }
+        if (e && typeof e.loaded === 'number' && e.loaded > loaded[idx]) {
+          loaded[idx] = e.loaded;
+          updateProgress();
+        }
+      };
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4 || settled || finished) { return; }
+        settled = true;
+        active -= 1;
+        if (xhr.status >= 200 && xhr.status < 400) {
+          loaded[idx] = perWorker;
+          readSpeedServer(xhr);
+          updateProgress();
+        }
+        if (active <= 0) { finish(false); }
+      };
+      xhr.onerror = function () {
+        if (settled || finished) { return; }
+        settled = true;
+        active -= 1;
+        if (active <= 0) { finish(false); }
+      };
+      xhr.send(null);
+    }
+    setSpeedStatus(label, false);
+    var w;
+    for (w = 0; w < WORKERS; w++) { worker(w); }
+  }
+
+  /* One upload round: 4 parallel POSTs of plain text (simple request, no
+     preflight), progress via xhr.upload.onprogress when available. */
+  function uploadRound(totalBytes, perWorker, maxMs, barFrom, barTo, label, done) {
+    var WORKERS = 4;
+    var payload = makePayload(perWorker);
+    var loaded = [0, 0, 0, 0];
+    var xhrs = [];
+    var active = 0;
+    var finished = false;
+    var started = nowMs();
+    var timer = setTimeout(function () { finish(true); }, maxMs);
+
+    function bytesLoaded() {
+      var sum = 0;
+      var k;
+      for (k = 0; k < WORKERS; k++) { sum += loaded[k]; }
+      return sum;
+    }
+    function liveMbps() {
+      var secs = (nowMs() - started) / 1000;
+      if (secs <= 0) { return 0; }
+      return bytesLoaded() * 8 / secs / 1000000;
+    }
+    function updateProgress() {
+      var frac = bytesLoaded() / totalBytes;
+      if (frac > 1) { frac = 1; }
+      setSpeedBar(barFrom + frac * (barTo - barFrom));
+      el('uploadValue').innerHTML = fmtMbps(liveMbps()) + ' <small>Mbps</small>';
+      setSpeedStatus(label + (bytesLoaded() / 1000000).toFixed(1) +
+        ' MB · ' + fmtMbps(liveMbps()) + ' Mbps', false);
+    }
+    function finish(timedOut) {
+      if (finished) { return; }
+      finished = true;
+      clearTimeout(timer);
+      if (timedOut) {
+        var k;
+        for (k = 0; k < xhrs.length; k++) {
+          try { xhrs[k].abort(); } catch (err) { /* ignore */ }
+        }
+      }
+      var bytes = bytesLoaded();
+      var secs = (nowMs() - started) / 1000;
+      if (bytes <= 0 || secs <= 0) { done(null); return; }
+      done({ mbps: bytes * 8 / secs / 1000000, bytes: bytes, secs: secs });
+    }
+    function worker(idx) {
+      active += 1;
+      var xhr = new XMLHttpRequest();
+      xhrs.push(xhr);
+      var settled = false;
+      xhr.open('POST', CF_UP + '?r=' + new Date().getTime() + '-' + idx, true);
+      if (xhr.upload) {
+        xhr.upload.onprogress = function (e) {
+          if (finished) { return; }
+          if (e && typeof e.loaded === 'number' && e.loaded > loaded[idx]) {
+            loaded[idx] = e.loaded > perWorker ? perWorker : e.loaded;
+            updateProgress();
+          }
+        };
+      }
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4 || settled || finished) { return; }
+        settled = true;
+        active -= 1;
+        if (xhr.status >= 200 && xhr.status < 400) {
+          loaded[idx] = perWorker;
+          readSpeedServer(xhr);
+          updateProgress();
+        }
+        if (active <= 0) { finish(false); }
+      };
+      xhr.onerror = function () {
+        if (settled || finished) { return; }
+        settled = true;
+        active -= 1;
+        if (active <= 0) { finish(false); }
+      };
+      xhr.send(payload);
+    }
+    setSpeedStatus(label, false);
+    var w;
+    for (w = 0; w < WORKERS; w++) { worker(w); }
+  }
+
+  function runSpeedTest() {
+    if (speedRunning) { return; }
+    speedRunning = true;
+    var btn = el('speedBtn');
+    btn.disabled = true;
+    btn.innerHTML = '測速中…';
+    el('pingValue').innerHTML = '-- <small>ms</small>';
+    el('downloadValue').innerHTML = '-- <small>Mbps</small>';
+    el('uploadValue').innerHTML = '-- <small>Mbps</small>';
+    speedServerText = '';
+    updateSpeedNote();
+    setSpeedBar(0);
+
+    /* phase 1: ping Cloudflare, 1 warm-up + 6 measured, average + jitter */
+    var PING_MEASURED = 6;
+    var pingTimes = [];
+    var pingAttempt = 0;
+
+    function pingStep() {
+      if (pingAttempt > PING_MEASURED) { afterPing(); return; }
+      var isWarmup = pingAttempt === 0;
+      pingAttempt += 1;
+      setSpeedStatus('延遲測量中…', false);
+      setSpeedBar((pingAttempt - 1) / (PING_MEASURED + 1) * 15);
+      var xhr = new XMLHttpRequest();
+      var started = nowMs();
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) { return; }
+        settled = true;
+        try { xhr.abort(); } catch (err) { /* ignore */ }
+        pingStep();
+      }, 8000);
+      xhr.open('GET', cfDownUrl(0), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4 || settled) { return; }
+        settled = true;
+        clearTimeout(timer);
+        if (xhr.status >= 200 && xhr.status < 400) {
+          readSpeedServer(xhr);
+          if (!isWarmup) { pingTimes.push(nowMs() - started); }
+        }
+        pingStep();
+      };
+      xhr.onerror = function () {
+        if (settled) { return; }
+        settled = true;
+        clearTimeout(timer);
+        pingStep();
+      };
+      xhr.send(null);
+    }
+
+    function afterPing() {
+      if (pingTimes.length === 0) {
+        setSpeedBar(0);
+        setSpeedStatus('測速失敗，請確認 Wi-Fi', true);
+        finishSpeed('重新測速');
+        return;
+      }
+      var sum = 0;
+      var jitterSum = 0;
+      var i;
+      for (i = 0; i < pingTimes.length; i++) {
+        sum += pingTimes[i];
+        if (i > 0) { jitterSum += Math.abs(pingTimes[i] - pingTimes[i - 1]); }
+      }
+      var avgPing = Math.round(sum / pingTimes.length);
+      var jitter = pingTimes.length > 1
+        ? Math.round(jitterSum / (pingTimes.length - 1)) : 0;
+      el('pingValue').innerHTML = avgPing + ' <small>ms</small>';
+      setSpeedBar(15);
+      startDownload(avgPing, jitter);
+    }
+
+    /* phase 2: download 10MB total; if it finishes too fast to measure
+       well, re-measure with 4 x 10MB on the already-warm connections */
+    function startDownload(avgPing, jitter) {
+      downloadRound(10000000, 2500000, 20000, 15, 50, '下載中 ', function (r1) {
+        if (!r1) {
+          setSpeedBar(0);
+          el('downloadValue').innerHTML = '-- <small>Mbps</small>';
+          setSpeedStatus('下載測速失敗，請確認 Wi-Fi', true);
+          finishSpeed('重新測速');
+          return;
+        }
+        if (r1.secs < 3) {
+          downloadRound(40000000, 10000000, 15000, 50, 70,
+            '下載中 ', function (r2) {
+              startUpload(avgPing, jitter, r2 ? r2.mbps : r1.mbps);
+            });
+        } else {
+          setSpeedBar(70);
+          startUpload(avgPing, jitter, r1.mbps);
+        }
+      });
+    }
+
+    /* phase 3: upload about 2MB total; same fast-connection re-measure */
+    function startUpload(avgPing, jitter, downMbps) {
+      el('downloadValue').innerHTML = fmtMbps(downMbps) + ' <small>Mbps</small>';
+      uploadRound(2000000, 500000, 20000, 70, 88, '上傳中 ', function (r1) {
+        if (r1 && r1.secs < 2) {
+          uploadRound(8000000, 2000000, 15000, 88, 100,
+            '上傳中 ', function (r2) {
+              finishAll(avgPing, jitter, downMbps, r2 ? r2.mbps : r1.mbps);
+            });
+        } else {
+          finishAll(avgPing, jitter, downMbps, r1 ? r1.mbps : null);
+        }
+      });
+    }
+
+    function finishAll(avgPing, jitter, downMbps, upMbps) {
+      el('downloadValue').innerHTML = fmtMbps(downMbps) + ' <small>Mbps</small>';
+      setSpeedBar(100);
+      if (upMbps === null) {
+        el('uploadValue').innerHTML = '-- <small>Mbps</small>';
+      } else {
+        el('uploadValue').innerHTML = fmtMbps(upMbps) + ' <small>Mbps</small>';
+      }
+      setSpeedStatus('完成 ' + fmtClock(new Date().getTime()) +
+        ' · 延遲 ' + avgPing + ' ms · 下載 ' + fmtMbps(downMbps) + ' Mbps' +
+        (upMbps === null ? '' : ' · 上傳 ' + fmtMbps(upMbps) + ' Mbps'), false);
+      finishSpeed('重新測速');
+    }
+
+    pingStep();
+  }
+
+  el('speedBtn').addEventListener('click', runSpeedTest, false);
+
+  /* ---------- white noise (Web Audio, generated live) ---------- */
+  var audioCtx = null;
+  var noiseSource = null;
+  var noisePlaying = false;
+
+  function stopNoise() {
+    if (noiseSource) {
+      try { noiseSource.stop(0); } catch (err) { /* already stopped */ }
+      try { noiseSource.disconnect(); } catch (err2) { /* ignore */ }
+      noiseSource = null;
+    }
+    noisePlaying = false;
+    el('noiseBtn').className = 'action teal';
+    el('noiseTitle').innerHTML = '白噪音';
+  }
+
+  function startNoise() {
+    if (!AudioCtor) {
+      return;
+    }
+    if (!audioCtx) { audioCtx = new AudioCtor(); }
+    if (audioCtx.resume) { audioCtx.resume(); }
+
+    var bufferSize = audioCtx.sampleRate * 2;
+    var buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    var last = 0;
+    var i;
+    for (i = 0; i < bufferSize; i++) {
+      var white = Math.random() * 2 - 1;
+      /* gentle one-pole smoothing so it sounds soft, not harsh */
+      last = last * 0.72 + white * 0.28;
+      data[i] = last * 1.6;
+    }
+    noiseSource = audioCtx.createBufferSource();
+    noiseSource.buffer = buffer;
+    noiseSource.loop = true;
+
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1400;
+
+    var gain = audioCtx.createGain();
+    gain.gain.value = 0.16;
+
+    noiseSource.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noiseSource.start(0);
+
+    noisePlaying = true;
+    el('noiseBtn').className = 'action teal on';
+    el('noiseTitle').innerHTML = '白噪音播放中';
+    setRow('rowAudio', 'pass', '通過', '已實際播放出聲，Web Audio 正常');
+  }
+
+  el('noiseBtn').addEventListener('click', function () {
+    if (noisePlaying) { stopNoise(); }
+    else { stopRadio(); startNoise(); }
+  }, false);
+
+  /* ---------- radio (Nightride FM + SomaFM backup, old Safari <audio>) ----------
+     SomaFM's ice1 streams never started on iPad 4 / iOS 10.3.3 (likely
+     TLS/certificate incompatibility with old Safari), so the main three
+     stations are Nightride FM (TLS 1.2, audio/mpeg) and Groove Salad
+     stays as a backup. Old-Safari rules kept here: the <audio> lives in
+     the DOM with preload="none", play() is called synchronously inside
+     the tap handler, switching does pause -> set src -> load -> play in
+     the same tick, and every failure shows its MediaError code and
+     automatically tries the next station (each at most once per tap). */
+  var radioBtns = [];
+  var currentRadioBtn = null;
+  var radioGen = 0;          /* bumped on every play/stop; stale events ignored */
+  var radioPlaying = false;  /* true once 'playing' fired for current station */
+  var radioTimer = null;     /* watchdog: no 'playing' within 12 s = failure */
+  var radioTried = {};       /* station indexes already tried in this chain */
+  var RADIO_TIMEOUT_MS = 12000;
+
+  function setRadioState(btn, text) {
+    var state = btn.getElementsByClassName('radio-state')[0];
+    if (state) { state.innerHTML = text; }
+  }
+  function setRadioIcon(btn, isStop) {
+    var path = btn.getElementsByTagName('path')[0];
+    if (path) {
+      path.setAttribute('d', isStop ? 'M7 7h10v10H7z' : 'M8 5v14l11-7z');
+    }
+  }
+  function clearRadioBtn(btn, keepState) {
+    btn.className = 'radio-btn';
+    setRadioIcon(btn, false);
+    if (!keepState) { setRadioState(btn, ''); }
+  }
+  function radioIndexOf(btn) {
+    var i;
+    for (i = 0; i < radioBtns.length; i++) {
+      if (radioBtns[i] === btn) { return i; }
+    }
+    return -1;
+  }
+  function clearRadioTimer() {
+    if (radioTimer) { clearTimeout(radioTimer); radioTimer = null; }
+  }
+  function stopRadio() {
+    var audio = el('radioAudio');
+    radioGen += 1;
+    clearRadioTimer();
+    radioPlaying = false;
+    radioTried = {};
+    var btn = currentRadioBtn;
+    currentRadioBtn = null;
+    if (btn) { clearRadioBtn(btn, false); }
+    if (audio) {
+      try { audio.pause(); } catch (err) { /* ignore */ }
+      audio.removeAttribute('src');
+      try { audio.load(); } catch (err2) { /* ignore */ }
+    }
+  }
+  /* Current station failed: label it with the reason, then automatically
+     try the next untried station; when all have failed, stop and leave
+     the failure labels on screen for diagnosis. */
+  function failRadio(btn, gen, reason) {
+    if (gen !== radioGen || currentRadioBtn !== btn) { return; }
+    clearRadioTimer();
+    radioPlaying = false;
+    btn.className = 'radio-btn failed';
+    setRadioIcon(btn, false);
+    setRadioState(btn, reason);
+    var start = radioIndexOf(btn);
+    var step;
+    for (step = 1; step <= radioBtns.length; step++) {
+      var next = radioBtns[(start + step) % radioBtns.length];
+      if (!radioTried[radioIndexOf(next)]) {
+        playRadio(next, true);
+        return;
+      }
+    }
+    /* every station failed */
+    radioGen += 1;
+    currentRadioBtn = null;
+    radioTried = {};
+    var audio = el('radioAudio');
+    if (audio) {
+      try { audio.pause(); } catch (err) { /* ignore */ }
+      audio.removeAttribute('src');
+      try { audio.load(); } catch (err2) { /* ignore */ }
+    }
+  }
+  function playRadio(btn, isAutoRetry) {
+    var audio = el('radioAudio');
+    if (!audio) { return; }
+    if (noisePlaying) { stopNoise(); }
+    if (!isAutoRetry) {
+      /* fresh tap: reset the chain and clear old failure labels */
+      radioTried = {};
+      var i;
+      for (i = 0; i < radioBtns.length; i++) {
+        if (radioBtns[i] !== btn) { clearRadioBtn(radioBtns[i], false); }
+      }
+    }
+    radioTried[radioIndexOf(btn)] = true;
+    radioGen += 1;
+    var gen = radioGen;
+    clearRadioTimer();
+    radioPlaying = false;
+    currentRadioBtn = btn;
+    btn.className = 'radio-btn on';
+    setRadioIcon(btn, true);
+    setRadioState(btn, '載入中…');
+    /* pause -> swap src -> load -> play, all inside the tap handler so
+       old Safari treats it as user-initiated playback */
+    try { audio.pause(); } catch (err) { /* ignore */ }
+    audio.src = btn.getAttribute('data-url');
+    audio.volume = 0.7;
+    try { audio.load(); } catch (err2) { /* ignore */ }
+    var playResult = null;
+    try { playResult = audio.play(); } catch (err3) { playResult = null; }
+    if (playResult && playResult.catch) {
+      playResult.catch(function (err4) {
+        /* AbortError just means a newer play/pause interrupted this one;
+           NotAllowedError on an auto-retry means old Safari wants a real
+           tap, so stop the chain and say so instead of looping. */
+        if (err4 && err4.name === 'NotAllowedError') {
+          if (gen === radioGen && currentRadioBtn === btn && !radioPlaying) {
+            clearRadioTimer();
+            radioGen += 1;
+            currentRadioBtn = null;
+            radioTried = {};
+            btn.className = 'radio-btn failed';
+            setRadioIcon(btn, false);
+            setRadioState(btn, '點按播放');
+          }
+        }
+      });
+    }
+    radioTimer = setTimeout(function () {
+      radioTimer = null;
+      if (!radioPlaying) { failRadio(btn, gen, '失敗·逾時'); }
+    }, RADIO_TIMEOUT_MS);
+  }
+  (function initRadio() {
+    var audio = el('radioAudio');
+    var found = document.getElementsByClassName('radio-btn');
+    var i;
+    for (i = 0; i < found.length; i++) { radioBtns.push(found[i]); }
+    if (audio) {
+      audio.addEventListener('playing', function () {
+        if (!currentRadioBtn) { return; }
+        radioPlaying = true;
+        clearRadioTimer();
+        setRadioState(currentRadioBtn, '播放中');
+      }, false);
+      audio.addEventListener('waiting', function () {
+        if (currentRadioBtn && radioPlaying) {
+          setRadioState(currentRadioBtn, '緩衝中…');
+        }
+      }, false);
+      /* Some old Safari builds drop the first play() issued before any
+         data arrived; once data is ready and it is still paused, ask
+         again. If that is blocked, the watchdog/failure path reports. */
+      function retryPlayIfPaused() {
+        if (currentRadioBtn && !radioPlaying && audio.paused) {
+          var result = null;
+          try { result = audio.play(); } catch (err) { result = null; }
+          if (result && result.catch) { result.catch(function () {}); }
+        }
+      }
+      audio.addEventListener('canplay', retryPlayIfPaused, false);
+      audio.addEventListener('loadeddata', retryPlayIfPaused, false);
+      /* capture=true: media error events do not bubble */
+      audio.addEventListener('error', function () {
+        if (!currentRadioBtn) { return; }
+        var code = (audio.error && audio.error.code) ? audio.error.code : '?';
+        failRadio(currentRadioBtn, radioGen, '失敗·代碼' + code);
+      }, true);
+    }
+    for (i = 0; i < radioBtns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          if (currentRadioBtn === btn) { stopRadio(); }
+          else { playRadio(btn, false); }
+        }, false);
+      })(radioBtns[i]);
+    }
+  })();
+
+  /* ---------- night mode (remembered via the storage above) ---------- */
+  /* default night; only an explicit stored '0' (user switched to day) overrides */
+  var night = storageGet('dashboard_night') !== '0';
+  function applyNight() {
+    document.body.className = night ? 'night' : '';
+    el('nightBtn').className = night ? 'action amber on' : 'action amber';
+    el('nightTitle').innerHTML = night ? '夜間模式 · 開' : '夜間模式 · 關';
+  }
+  applyNight();
+  el('nightBtn').addEventListener('click', function () {
+    night = !night;
+    storageSet('dashboard_night', night ? '1' : '0');
+    applyNight();
+  }, false);
+
+  /* ---------- idle photo frame ----------
+     3 min without touch -> fullscreen photos, crossfade every 30 s.
+     Two <img> only: the back one preloads the next photo, so memory
+     stays flat on old Safari. 22:00-06:00 shows a dark big clock
+     instead of photos. To use family photos later, replace the
+     FRAME_PHOTOS URLs with the family photo URLs. */
+  var FRAME_PHOTOS = [
+    'https://picsum.photos/seed/ipad1/1024/768',
+    'https://picsum.photos/seed/ipad2/1024/768',
+    'https://picsum.photos/seed/ipad3/1024/768',
+    'https://picsum.photos/seed/ipad4/1024/768',
+    'https://picsum.photos/seed/ipad5/1024/768',
+    'https://picsum.photos/seed/ipad6/1024/768',
+    'https://picsum.photos/seed/ipad7/1024/768',
+    'https://picsum.photos/seed/ipad8/1024/768'
+  ];
+  var IDLE_MS = 3 * 60 * 1000;
+  var FRAME_MS = 30 * 1000;
+  var frameActive = false;
+  var frameNightMode = false;
+  var frameIndex = 0;
+  var frameFront = 0;
+  var frameSession = 0;
+  var backReady = false;
+  var idleTimer = null;
+  var rotateTimer = null;
+  var preloadTimer = null;
+  var frameClockTimer = null;
+  var frameImgs = [el('frameImgA'), el('frameImgB')];
+
+  function isFrameNight() {
+    var h = new Date().getHours();
+    return h >= 22 || h < 6;
+  }
+  function frameNextIndex() {
+    return (frameIndex + 1) % FRAME_PHOTOS.length;
+  }
+  function updateFrameClock() {
+    var now = new Date();
+    el('frameClock').innerHTML = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    el('frameDate').innerHTML = now.getFullYear() + ' 年 ' + (now.getMonth() + 1) +
+      ' 月 ' + now.getDate() + ' 日　' + WEEKDAYS[now.getDay()];
+    if (lastWeather && isNum(lastWeather.temp)) {
+      el('frameTemp').innerHTML = '台北 ' + fmtTemp(lastWeather.temp) + '°C' +
+        (WEATHER_CODES[lastWeather.code] ? '　' + WEATHER_CODES[lastWeather.code] : '');
+    } else {
+      el('frameTemp').innerHTML = '';
+    }
+    /* cross the 22:00 / 06:00 boundary while the frame is up */
+    if (frameActive && isFrameNight() !== frameNightMode) {
+      applyFrameMode();
+    }
+  }
+  function preloadNext(session) {
+    backReady = false;
+    var back = frameImgs[1 - frameFront];
+    back.onload = function () {
+      if (session === frameSession && frameActive) { backReady = true; }
+    };
+    back.onerror = function () {
+      if (session === frameSession) { backReady = false; }
+    };
+    back.src = FRAME_PHOTOS[frameNextIndex()];
+  }
+  function scheduleRotate(session) {
+    clearTimeout(rotateTimer);
+    rotateTimer = setTimeout(function () { rotateFrame(session); }, FRAME_MS);
+  }
+  function startPhotos(session) {
+    var front = frameImgs[frameFront];
+    var back = frameImgs[1 - frameFront];
+    back.className = 'frame-img';
+    front.style.zIndex = '2';
+    back.style.zIndex = '1';
+    backReady = false;
+    var preloaded = false;
+    function preloadOnce() {
+      if (preloaded || session !== frameSession || !frameActive) { return; }
+      preloaded = true;
+      preloadNext(session);
+    }
+    front.onload = function () {
+      if (session !== frameSession || !frameActive) { return; }
+      front.className = 'frame-img visible';
+      preloadOnce();
+    };
+    front.onerror = function () {
+      /* load failed: keep the dark gradient + clock, no broken image */
+      if (session !== frameSession) { return; }
+      front.className = 'frame-img';
+      preloadOnce();
+    };
+    front.src = FRAME_PHOTOS[frameIndex];
+    scheduleRotate(session);
+  }
+  function rotateFrame(session) {
+    if (session !== frameSession || !frameActive || frameNightMode) { return; }
+    if (backReady) {
+      var incoming = frameImgs[1 - frameFront];
+      var outgoing = frameImgs[frameFront];
+      incoming.style.zIndex = '2';
+      outgoing.style.zIndex = '1';
+      incoming.className = 'frame-img visible';
+      outgoing.className = 'frame-img';
+      frameFront = 1 - frameFront;
+      frameIndex = frameNextIndex();
+      backReady = false;
+      /* wait out the fade before reusing the outgoing img for preload */
+      clearTimeout(preloadTimer);
+      preloadTimer = setTimeout(function () {
+        if (session === frameSession && frameActive && !frameNightMode) {
+          preloadNext(session);
+        }
+      }, 1400);
+    } else {
+      /* next photo failed or is still loading: skip it, keep current */
+      frameIndex = frameNextIndex();
+      preloadNext(session);
+    }
+    scheduleRotate(session);
+  }
+  function applyFrameMode() {
+    frameNightMode = isFrameNight();
+    el('frameMode').className = frameNightMode
+      ? 'frame-mode show frame-night' : 'frame-mode show';
+    clearTimeout(rotateTimer);
+    clearTimeout(preloadTimer);
+    if (frameNightMode) {
+      frameImgs[0].className = 'frame-img';
+      frameImgs[1].className = 'frame-img';
+    } else {
+      startPhotos(frameSession);
+    }
+    updateFrameClock();
+  }
+  function enterFrame() {
+    if (frameActive) { return; }
+    frameActive = true;
+    frameSession += 1;
+    clearTimeout(idleTimer);
+    applyFrameMode();
+    clearInterval(frameClockTimer);
+    frameClockTimer = setInterval(updateFrameClock, 1000);
+  }
+  function exitFrame() {
+    if (!frameActive) { return; }
+    frameActive = false;
+    frameSession += 1;
+    clearTimeout(rotateTimer);
+    clearTimeout(preloadTimer);
+    clearInterval(frameClockTimer);
+    el('frameMode').className = 'frame-mode';
+    var i;
+    for (i = 0; i < frameImgs.length; i++) {
+      frameImgs[i].className = 'frame-img';
+      frameImgs[i].onload = null;
+      frameImgs[i].onerror = null;
+      frameImgs[i].removeAttribute('src');
+    }
+    resetIdle();
+  }
+  function resetIdle() {
+    if (frameActive) { return; }
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(enterFrame, IDLE_MS);
+  }
+
+  el('frameBtn').addEventListener('click', enterFrame, false);
+  el('frameMode').addEventListener('touchstart', function (e) {
+    if (e && e.preventDefault) { e.preventDefault(); }
+    exitFrame();
+  }, false);
+  el('frameMode').addEventListener('click', function (e) {
+    if (e && e.preventDefault) { e.preventDefault(); }
+    if (e && e.stopPropagation) { e.stopPropagation(); }
+    exitFrame();
+  }, false);
+  document.addEventListener('touchstart', resetIdle, false);
+  document.addEventListener('click', resetIdle, false);
+  document.addEventListener('keydown', resetIdle, false);
+  resetIdle();
+
+  updateSummary();
+})();
+</script>
+</body>
+</html>
